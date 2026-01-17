@@ -7,18 +7,18 @@ var skip_disposed_or_down = false;
 var ci_name = true;
 var description = false;
 //  CI Information
-var ci_id = false;
-var tag_number = false;
-var serial_number = false;
+var ci_id = true;
+var tag_number = true;
+var serial_number = true;
 var part_number = false;
 var supported = false;
 var company = false;
-var ci_status = true;
+var ci_status = false;
 var status_reason = false;
 // Product Categorization
 var tier1 = false;
 var tier2 = false;
-var tier3 = false;
+var tier3 = true;
 var product_name = false;
 var model_version = false;
 var manufacturer = false;
@@ -27,8 +27,8 @@ var supplier_name = false;
 var region = false;
 var site_group = false;
 var site = true;
-var floor = false;
-var room = false;
+var floor = true;
+var room = true;
 // Lifecycle
 var received_date = false;
 var installation_date = false;
@@ -43,9 +43,10 @@ var owner_name = false;
 var owner_contact = false;
 // People
 var allocated_to = false;
-var used_by = false;
+var used_by = true;
+var supported_by = false;
 // Notes
-var notes = true;
+var notes = false;
 
 /*
                         Script Starts Here!
@@ -160,6 +161,9 @@ if (excel_format) {
     }
     if (allocated_to) {
         output += "\tAllocated To"
+    }
+    if (supported_by) {
+        output += "\tSupported By"
     }
     if (notes) {
         output += "\tNotes"
@@ -338,8 +342,8 @@ for (const device of devices) {
             if (owner_contact) {
                 output += "\t" + document.querySelectorAll('.ardbnOwner_contact')[0].querySelectorAll('textarea')[0].value
             }
-            if (used_by || allocated_to) { // Navigate to People Tab
-                document.querySelectorAll('.TabsViewPort')[1].querySelectorAll('div')[0].querySelectorAll('dl')[0].querySelectorAll('dd')[4].querySelectorAll('span')[1].querySelectorAll('a')[0].click(); // Navigate to People Tab
+            if (used_by || allocated_to || supported_by) { // Navigate to People Tab
+                document.querySelectorAll('.ardbnPageHolder')[0].querySelectorAll('.TabsViewPort')[0].querySelectorAll('dd')[4].querySelectorAll('a')[0].click(); // Navigate to People Tab
             }
             if (used_by) {
                 var i = 0;
@@ -374,6 +378,14 @@ for (const device of devices) {
                 else {
                     output += "\t" + document.querySelectorAll('.ardbnPeopleTable')[1].querySelectorAll('.TableInner')[0].querySelectorAll('.BaseTableOuter')[0].querySelectorAll('.BaseTableInner')[0].querySelectorAll('table')[0].querySelectorAll('tbody')[0].querySelectorAll('tr')[item_idx + 1].querySelectorAll('td')[0].querySelectorAll('nobr')[0].querySelectorAll('span')[0].outerText    
                 }
+            }
+            if (supported_by) {
+                output += "\t";
+                Array.from(Array.from(document.querySelectorAll('.ardbnPeoplePage')).filter(node => {return node.nodeName === "FIELDSET"})[0].querySelectorAll('.ardbnPeopleTable')[0].querySelectorAll('.TableInner')[0].querySelectorAll('.BaseTableOuter')[0].querySelectorAll('.BaseTableInner')[0].querySelectorAll('table')[0].querySelectorAll('tbody')[0].querySelectorAll('tr')).slice(1).forEach(child => {
+                    if (child.querySelectorAll('td')[1].querySelectorAll('span')[0].outerText === "Supported by") {
+                        output += child.querySelectorAll('td')[0].querySelectorAll('span')[0].outerText + ", ";
+                    }})
+                output = output.slice(0, output.length - 2)
             }
             if (notes) {
                 document.querySelectorAll('.TabsViewPort')[1].querySelectorAll('div')[0].querySelectorAll('dl')[0].querySelectorAll('dd')[0].querySelectorAll('span')[1].querySelectorAll('a')[0].click();
@@ -494,8 +506,8 @@ for (const device of devices) {
                     console.log("\t\tOwner Contact: " + document.querySelectorAll('.ardbnOwner_contact')[0].querySelectorAll('textarea')[0].value);
                 }
             }
-            if (used_by || allocated_to) {
-                document.querySelectorAll('.TabsViewPort')[1].querySelectorAll('div')[0].querySelectorAll('dl')[0].querySelectorAll('dd')[4].querySelectorAll('span')[1].querySelectorAll('a')[0].click(); // Navigate to People Tab
+            if (used_by || allocated_to || supported_by) {
+                document.querySelectorAll('.ardbnPageHolder')[0].querySelectorAll('.TabsViewPort')[0].querySelectorAll('dd')[4].querySelectorAll('a')[0].click(); // Navigate to People Tab
                 console.log("\tPeople:");
                 if (used_by) {
                     var i = 0;
@@ -528,6 +540,14 @@ for (const device of devices) {
                     } else {
                         console.log("\t\tAllocated To: " + document.querySelectorAll('.ardbnPeopleTable')[1].querySelectorAll('.TableInner')[0].querySelectorAll('.BaseTableOuter')[0].querySelectorAll('.BaseTableInner')[0].querySelectorAll('table')[0].querySelectorAll('tbody')[0].querySelectorAll('tr')[item_idx + 1].querySelectorAll('td')[0].querySelectorAll('nobr')[0].querySelectorAll('span')[0].outerText);   
                     }
+                }
+                if (supported_by) {
+                    var tempOutput = "";
+                    Array.from(Array.from(document.querySelectorAll('.ardbnPeoplePage')).filter(node => {return node.nodeName === "FIELDSET"})[0].querySelectorAll('.ardbnPeopleTable')[0].querySelectorAll('.TableInner')[0].querySelectorAll('.BaseTableOuter')[0].querySelectorAll('.BaseTableInner')[0].querySelectorAll('table')[0].querySelectorAll('tbody')[0].querySelectorAll('tr')).slice(1).forEach(child => {
+                        if (child.querySelectorAll('td')[1].querySelectorAll('span')[0].outerText === "Supported by") {
+                            tempOutput += child.querySelectorAll('td')[0].querySelectorAll('span')[0].outerText + ", ";
+                        }})
+                    console.log("\t\tSupported By: " + tempOutput.slice(0, tempOutput.length - 2));
                 }
             }
             if (notes) {
